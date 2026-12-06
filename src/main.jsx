@@ -9,6 +9,7 @@ import '@fontsource/inter/700.css'
 import theme from './theme/theme'
 import FiltersProvider from './context/FiltersProvider'
 import App from './App.jsx'
+import SavedEventsProvider from './context/SavedEventsProvider'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -16,7 +17,9 @@ createRoot(document.getElementById('root')).render(
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <FiltersProvider>
+          <SavedEventsProvider>
           <App />
+          </SavedEventsProvider>
         </FiltersProvider>
       </ThemeProvider>
     </BrowserRouter>

@@ -10,6 +10,7 @@ import TablePagination from '@mui/material/TablePagination'
 import TableRow from '@mui/material/TableRow'
 import TableSortLabel from '@mui/material/TableSortLabel'
 import MagnitudeBadge from './MagnitudeBadge'
+import SaveButton from './SaveButton'
 import { formatCoordinate, formatDepth, formatUtcDateTime } from '../utils/formatters'
 
 const ROWS_PER_PAGE = 25
@@ -21,6 +22,7 @@ const COLUMNS = [
   { id: 'depthKm', label: 'Depth (km)', align: 'right', sortable: true },
   { id: 'magnitude', label: 'Mag', align: 'center', sortable: true },
   { id: 'place', label: 'Region' },
+  { id: 'save', label: 'Save', align: 'center' },
 ]
 
 function EarthquakeTable({ earthquakes, sortBy, sortDirection, onSortChange }) {
@@ -97,6 +99,9 @@ function EarthquakeTable({ earthquakes, sortBy, sortDirection, onSortChange }) {
                   >
                     {earthquake.place}
                   </Link>
+                </TableCell>
+                <TableCell align="center" padding="checkbox">
+                  <SaveButton earthquake={earthquake} />
                 </TableCell>
               </TableRow>
             ))}

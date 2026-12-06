@@ -8,6 +8,9 @@ import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
+import StarIcon from '@mui/icons-material/Star'
+import StarBorderIcon from '@mui/icons-material/StarBorder'
+import useSavedEvents from '../hooks/useSavedEvents'
 import PageHeading from '../components/PageHeading'
 import MagnitudeBadge from '../components/MagnitudeBadge'
 import useEarthquakeDetail from '../hooks/useEarthquakeDetail'
@@ -27,6 +30,7 @@ function EventDetailPage() {
   const { earthquakes } = useOutletContext()
   const cachedEarthquake = earthquakes.find((item) => item.id === id)
   const { status, earthquake, error, retry } = useEarthquakeDetail(id, cachedEarthquake)
+  const { isSaved, toggleSaved } = useSavedEvents()
 
   if (status === 'loading') {
     return (
@@ -70,6 +74,7 @@ function EventDetailPage() {
   }
 
   const level = getMagnitudeLevel(earthquake.magnitude)
+  const saved = isSaved(earthquake.id)
 
   const details = [
     { label: 'Date & time (UTC)', value: formatUtcDateTime(earthquake.time) },
@@ -96,6 +101,14 @@ function EventDetailPage() {
     <>
       <BackButton />
       <PageHeading title={earthquake.place} />
+            <Button
+        variant={saved ? 'contained' : 'outlined'}
+        startIcon={saved ? <StarIcon /> : <StarBorderIcon />}
+        onClick={() => toggleSaved(earthquake)}
+        sx={{ mb: 3 }}
+      >
+        {saved ? 'Saved' : 'Save earthquake'}
+      </Button>
 
       <Box
         component="dl"
