@@ -20,3 +20,20 @@ export function filtersReducer(state, action) {
       throw new Error(`Unknown action: ${action.type}`)
   }
 }
+const SAVED_FIELDS = ['search', 'minMagnitude', 'depth', 'sortBy', 'sortDirection']
+
+export function loadFilters(stored) {
+  const filters = { ...initialFilters }
+
+  if (!stored || typeof stored !== 'object') {
+    return filters
+  }
+
+  for (const field of SAVED_FIELDS) {
+    if (typeof stored[field] === 'string') {
+      filters[field] = stored[field]
+    }
+  }
+
+  return filters
+}

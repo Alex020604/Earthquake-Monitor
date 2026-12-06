@@ -1,9 +1,9 @@
-import { useReducer } from 'react'
 import { FiltersContext } from './FiltersContext'
-import { filtersReducer, initialFilters } from './filtersReducer'
+import { filtersReducer, loadFilters } from './filtersReducer'
+import usePersistentReducer from '../hooks/usePersistentReducer'
 
 function FiltersProvider({ children }) {
-  const [filters, dispatch] = useReducer(filtersReducer, initialFilters)
+  const [filters, dispatch] = usePersistentReducer(filtersReducer, 'filters', loadFilters)
 
   return (
     <FiltersContext.Provider value={{ filters, dispatch }}>
