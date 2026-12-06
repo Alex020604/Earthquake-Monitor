@@ -1,22 +1,20 @@
 import { useMemo } from 'react'
 import { useOutletContext } from 'react-router-dom'
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
 import PageHeading from '../components/PageHeading'
 import FilterBar from '../components/FilterBar'
 import EarthquakeTable from '../components/EarthquakeTable'
+import LoadingState from '../components/LoadingState'
+import ErrorState from '../components/ErrorState'
+import EmptyState from '../components/EmptyState'
 import useFilters from '../hooks/useFilters'
 import { filterEarthquakes } from '../utils/filterEarthquakes'
 import { sortEarthquakes } from '../utils/sortEarthquakes'
 import { formatUtcDateTime } from '../utils/formatters'
 
-
-
 function HomePage() {
-  const { earthquakes, generated, status, error, retry } = useOutletContext()
+  const { earthquakes, generated, status, retry } = useOutletContext()
   const { filters, dispatch } = useFilters()
 
   const visibleEarthquakes = useMemo(() => {
@@ -36,25 +34,9 @@ function HomePage() {
     <>
       <PageHeading title="Recent earthquakes" />
 
-      {status === 'loading' && (
-        <Box role="status" sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <CircularProgress size={24} />
-          <Typography>Loading earthquakes…</Typography>
-        </Box>
-      )}
+      {status === 'loading' && <LoadingState message="Loading earthquakes…" rows={8} />}
 
-      {status === 'error' && (
-        <Alert
-          severity="error"
-          action={
-            <Button color="inherit" size="small" onClick={retry}>
-              Try again
-            </Button>
-          }
-        >
-          Could not load earthquake data. {error}
-        </Alert>
-      )}
+      {status === 'error' && <ErrorState message="Could not load earthquake data." onRetry={retry} />}
 
       {status === 'success' && (
         <>
@@ -66,15 +48,15 @@ function HomePage() {
           </Typography>
 
           {visibleEarthquakes.length === 0 ? (
-            <Box sx={{ border: 1, borderColor: 'divider', p: 4, textAlign: 'center' }}>
-              <Typography sx={{ fontWeight: 600, mb: 1 }}>No earthquakes match these filters</Typography>
-              <Typography color="text.secondary" sx={{ mb: 2 }}>
-                Try a lower magnitude, a different depth or a wider date range.
-              </Typography>
-              <Button variant="contained" onClick={handleReset}>
-                Reset filters
-              </Button>
-            </Box>
+            <EmptyState
+              title="No earthquakes match these filters"
+              message="Try a lower magnitude, a different depth or a wider date range."
+              action={
+                <Button variant="contained" onClick={handleReset}>
+                  Reset filters
+                </Button>
+              }
+            />
           ) : (
             <EarthquakeTable
               earthquakes={visibleEarthquakes}

@@ -1,19 +1,18 @@
 import { useMemo } from 'react'
 import { useOutletContext } from 'react-router-dom'
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
 import PageHeading from '../components/PageHeading'
 import FilterBar from '../components/FilterBar'
 import EarthquakeMap from '../components/EarthquakeMap'
 import MagnitudeLegend from '../components/MagnitudeLegend'
+import LoadingState from '../components/LoadingState'
+import ErrorState from '../components/ErrorState'
 import useFilters from '../hooks/useFilters'
 import { filterEarthquakes } from '../utils/filterEarthquakes'
 
 function MapPage() {
-  const { earthquakes, generated, status, error, retry } = useOutletContext()
+    
+  const { earthquakes, generated, status, retry } = useOutletContext()
   const { filters } = useFilters()
 
   const visibleEarthquakes = useMemo(
@@ -25,25 +24,9 @@ function MapPage() {
     <>
       <PageHeading title="World map" />
 
-      {status === 'loading' && (
-        <Box role="status" sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <CircularProgress size={24} />
-          <Typography>Loading earthquakes…</Typography>
-        </Box>
-      )}
+      {status === 'loading' && <LoadingState message="Loading earthquakes…" />}
 
-      {status === 'error' && (
-        <Alert
-          severity="error"
-          action={
-            <Button color="inherit" size="small" onClick={retry}>
-              Try again
-            </Button>
-          }
-        >
-          Could not load earthquake data. {error}
-        </Alert>
-      )}
+      {status === 'error' && <ErrorState message="Could not load earthquake data." onRetry={retry} />}
 
       {status === 'success' && (
         <>

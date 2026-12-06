@@ -16,6 +16,7 @@ import PageHeading from '../components/PageHeading'
 import MagnitudeBadge from '../components/MagnitudeBadge'
 import useSavedEvents from '../hooks/useSavedEvents'
 import { formatDepth, formatUtcDateTime } from '../utils/formatters'
+import EmptyState from '../components/EmptyState'
 
 function SavedPage() {
   const { savedEvents, removeSaved, clearSaved } = useSavedEvents()
@@ -30,15 +31,15 @@ function SavedPage() {
     return (
       <>
         <PageHeading title="Saved earthquakes" />
-        <Box sx={{ border: 1, borderColor: 'divider', p: 4, textAlign: 'center' }}>
-          <Typography sx={{ fontWeight: 600, mb: 1 }}>No saved earthquakes yet</Typography>
-          <Typography color="text.secondary" sx={{ mb: 2 }}>
-            Use the star next to an earthquake in the list to save it here.
-          </Typography>
-          <Button variant="contained" component={RouterLink} to="/">
-            Browse earthquakes
-          </Button>
-        </Box>
+               <EmptyState
+          title="No saved earthquakes yet"
+          message="Use the star next to an earthquake in the list to save it here."
+          action={
+            <Button variant="contained" component={RouterLink} to="/">
+              Browse earthquakes
+            </Button>
+          }
+        />
       </>
     )
   }

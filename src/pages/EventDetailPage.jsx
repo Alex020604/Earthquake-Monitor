@@ -1,19 +1,19 @@
 import { Fragment } from 'react'
 import { Link as RouterLink, useOutletContext, useParams } from 'react-router-dom'
-import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import CircularProgress from '@mui/material/CircularProgress'
 import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import StarIcon from '@mui/icons-material/Star'
 import StarBorderIcon from '@mui/icons-material/StarBorder'
-import useSavedEvents from '../hooks/useSavedEvents'
 import PageHeading from '../components/PageHeading'
 import MagnitudeBadge from '../components/MagnitudeBadge'
+import LoadingState from '../components/LoadingState'
+import ErrorState from '../components/ErrorState'
 import useEarthquakeDetail from '../hooks/useEarthquakeDetail'
+import useSavedEvents from '../hooks/useSavedEvents'
 import { getMagnitudeLevel } from '../utils/magnitude'
 import { formatCoordinates, formatDepth, formatUtcDateTime } from '../utils/formatters'
 
@@ -29,16 +29,11 @@ function EventDetailPage() {
   const { id } = useParams()
   const { earthquakes } = useOutletContext()
   const cachedEarthquake = earthquakes.find((item) => item.id === id)
-  const { status, earthquake, error, retry } = useEarthquakeDetail(id, cachedEarthquake)
+  const { status, earthquake, retry } = useEarthquakeDetail(id, cachedEarthquake)
   const { isSaved, toggleSaved } = useSavedEvents()
 
   if (status === 'loading') {
-    return (
-      <Box role="status" sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <CircularProgress size={24} />
-        <Typography>Loading earthquake details…</Typography>
-      </Box>
-    )
+    return <LoadingState message="Loading earthquake details…" />
   }
 
   if (status === 'not_found') {
@@ -59,16 +54,7 @@ function EventDetailPage() {
       <>
         <BackButton />
         <PageHeading title="Earthquake details" />
-        <Alert
-          severity="error"
-          action={
-            <Button color="inherit" size="small" onClick={retry}>
-              Try again
-            </Button>
-          }
-        >
-          Could not load earthquake details. {error}
-        </Alert>
+        <ErrorState message="Could not load earthquake details." onRetry={retry} />
       </>
     )
   }
@@ -101,7 +87,8 @@ function EventDetailPage() {
     <>
       <BackButton />
       <PageHeading title={earthquake.place} />
-            <Button
+
+      <Button
         variant={saved ? 'contained' : 'outlined'}
         startIcon={saved ? <StarIcon /> : <StarBorderIcon />}
         onClick={() => toggleSaved(earthquake)}

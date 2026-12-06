@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
-import Typography from '@mui/material/Typography'
+import LoadingState from './components/LoadingState'
 import Layout from './components/Layout'
 import HomePage from './pages/HomePage'
 import SavedPage from './pages/SavedPage'
@@ -17,7 +17,7 @@ function App() {
                 <Route
           path="map"
           element={
-            <Suspense fallback={<Typography role="status">Loading map…</Typography>}>
+                <Suspense fallback={<LoadingState message="Loading map…" />}>
               <MapPage />
             </Suspense>
           }
