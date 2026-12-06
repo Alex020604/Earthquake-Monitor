@@ -7,6 +7,7 @@ import '@fontsource/inter/400.css'
 import '@fontsource/inter/600.css'
 import '@fontsource/inter/700.css'
 import theme from './theme/theme'
+import FiltersProvider from './context/FiltersProvider'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(
@@ -14,7 +15,9 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <App />
+        <FiltersProvider>
+          <App />
+        </FiltersProvider>
       </ThemeProvider>
     </BrowserRouter>
   </StrictMode>,

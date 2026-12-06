@@ -12,3 +12,6 @@ export function formatDepth(value) {
 export function formatCoordinate(value) {
   return value == null ? '—' : value.toFixed(2)
 }
+export function toUtcDateString(value) {
+  return new Date(value).toISOString().slice(0, 10)
+}

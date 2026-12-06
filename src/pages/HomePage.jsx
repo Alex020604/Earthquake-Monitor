@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
@@ -6,23 +6,30 @@ import Button from '@mui/material/Button'
 import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
 import PageHeading from '../components/PageHeading'
+import FilterBar from '../components/FilterBar'
 import EarthquakeTable from '../components/EarthquakeTable'
-import { formatUtcDateTime } from '../utils/formatters'
+import useFilters from '../hooks/useFilters'
+import { filterEarthquakes } from '../utils/filterEarthquakes'
 import { sortEarthquakes } from '../utils/sortEarthquakes'
+import { formatUtcDateTime, toUtcDateString } from '../utils/formatters'
+
+const DAY_MS = 24 * 60 * 60 * 1000
 
 function HomePage() {
   const { earthquakes, generated, status, error, retry } = useOutletContext()
-  const [sortBy, setSortBy] = useState('time')
-  const [sortDirection, setSortDirection] = useState('desc')
+  const { filters, dispatch } = useFilters()
 
-  const sortedEarthquakes = useMemo(
-    () => sortEarthquakes(earthquakes, sortBy, sortDirection),
-    [earthquakes, sortBy, sortDirection],
-  )
+  const visibleEarthquakes = useMemo(() => {
+    const filtered = filterEarthquakes(earthquakes, filters)
+    return sortEarthquakes(filtered, filters.sortBy, filters.sortDirection)
+  }, [earthquakes, filters])
 
-  function handleSortChange(nextSortBy, nextSortDirection) {
-    setSortBy(nextSortBy)
-    setSortDirection(nextSortDirection)
+  function handleSortChange(sortBy, sortDirection) {
+    dispatch({ type: 'changed_sort', sortBy, sortDirection })
+  }
+
+  function handleReset() {
+    dispatch({ type: 'reset' })
   }
 
   return (
@@ -51,17 +58,34 @@ function HomePage() {
 
       {status === 'success' && (
         <>
-          <Typography color="text.secondary" sx={{ mb: 2 }}>
-            {earthquakes.length} earthquakes of magnitude 1.0+ in the past 7 days · Feed updated{' '}
-            {formatUtcDateTime(generated)} UTC
+          <FilterBar
+            minDate={toUtcDateString(generated - 7 * DAY_MS)}
+            maxDate={toUtcDateString(generated)}
+          />
+
+          <Typography color="text.secondary" aria-live="polite" sx={{ mb: 2 }}>
+            Showing {visibleEarthquakes.length} of {earthquakes.length} earthquakes (M1.0+, past 7 days) · Feed
+            updated {formatUtcDateTime(generated)} UTC
           </Typography>
 
-          <EarthquakeTable
-            earthquakes={sortedEarthquakes}
-            sortBy={sortBy}
-            sortDirection={sortDirection}
-            onSortChange={handleSortChange}
-          />
+          {visibleEarthquakes.length === 0 ? (
+            <Box sx={{ border: 1, borderColor: 'divider', p: 4, textAlign: 'center' }}>
+              <Typography sx={{ fontWeight: 600, mb: 1 }}>No earthquakes match these filters</Typography>
+              <Typography color="text.secondary" sx={{ mb: 2 }}>
+                Try a lower magnitude, a different depth or a wider date range.
+              </Typography>
+              <Button variant="contained" onClick={handleReset}>
+                Reset filters
+              </Button>
+            </Box>
+          ) : (
+            <EarthquakeTable
+              earthquakes={visibleEarthquakes}
+              sortBy={filters.sortBy}
+              sortDirection={filters.sortDirection}
+              onSortChange={handleSortChange}
+            />
+          )}
         </>
       )}
     </>
