@@ -16,7 +16,7 @@ Main page  -recent eartquakes
 
 Saved page -saved events
            -information 
-Not fond page           
+Not found page           
 
 ## 5. Data model
 For the table and the map: id, magnitude, place, time, latitude, longitude, depth.
@@ -54,11 +54,33 @@ I will also try what can go wrong: a search with no results, an empty search, no
 6. The not-found page and the loading, error and empty states
 7. Testing
 8. README, screenshots, final check
+
 ## 11. Changes during development
+- Final structure (5 pages instead of 3):
+```
+Home (/)              -filters, table, save star
+Map (/map)            -same filters, world map, legend
+Earthquake (/event/id) -details, save, link to USGS
+Saved (/saved)        -saved earthquakes, remove, clear all
+Not found             -404 message, back to Home
+```
+- I added the map page, which was optional.
+- I changed the map from OpenStreetMap to Esri World Street Map, so all place names are in English.
+- The dates only go back 7 days, not 30, because the feed only has the last 7 days.
+- The Reset button also resets the sort order.
+- The Save column was moved on the right side of the table.
+- The start and end dates are not saved in localStorage, because after a few days they would be outside the feed. The other filters are saved.
+- Final task was Completed the plan.md (not added in task breakdown)
 
 ## 12. Completion evidence
 
+![Home](screenshots/home.png)
+![Map](screenshots/map.png)
+![Earthquake page](screenshots/details.png)
+![Saved](screenshots/saved.png)
+![Earthquake not found](screenshots/earthquake-not-found.png)
+![Page not found](screenshots/not-found.png)
 
-
-
-          
+- `npm run lint` finishes with no errors and `npm run build` works (only the 500 kB warning, explained in the README).
+- Lighthouse Accessibility score: 100.
+- I tested by hand everything from the testing plan: search, filters, sorting, saving, refreshing, no results, no internet, wrong earthquake id and unknown page.
