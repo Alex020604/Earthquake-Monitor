@@ -6,6 +6,7 @@ import TextField from '@mui/material/TextField'
 import SearchIcon from '@mui/icons-material/Search'
 import useFilters from '../hooks/useFilters'
 import { isDateRangeValid } from '../utils/filterEarthquakes'
+import { toUtcDateString } from '../utils/formatters'
 
 const MAGNITUDE_OPTIONS = [
   { value: 'all', label: 'All magnitudes' },
@@ -20,10 +21,13 @@ const DEPTH_OPTIONS = [
   { value: 'intermediate', label: 'Intermediate (70–300 km)' },
   { value: 'deep', label: 'Deep (300+ km)' },
 ]
+const DAY_MS = 24 * 60 * 60 * 1000
 
-function FilterBar({ minDate, maxDate }) {
+function FilterBar({ generated }) {
   const { filters, dispatch } = useFilters()
   const dateRangeValid = isDateRangeValid(filters.startDate, filters.endDate)
+  const minDate = toUtcDateString(generated - 7 * DAY_MS)
+  const maxDate = toUtcDateString(generated)
 
   function handleChange(event) {
     dispatch({ type: 'changed_field', field: event.target.name, value: event.target.value })

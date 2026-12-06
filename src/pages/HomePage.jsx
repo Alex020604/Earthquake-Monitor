@@ -11,9 +11,9 @@ import EarthquakeTable from '../components/EarthquakeTable'
 import useFilters from '../hooks/useFilters'
 import { filterEarthquakes } from '../utils/filterEarthquakes'
 import { sortEarthquakes } from '../utils/sortEarthquakes'
-import { formatUtcDateTime, toUtcDateString } from '../utils/formatters'
+import { formatUtcDateTime } from '../utils/formatters'
 
-const DAY_MS = 24 * 60 * 60 * 1000
+
 
 function HomePage() {
   const { earthquakes, generated, status, error, retry } = useOutletContext()
@@ -58,10 +58,7 @@ function HomePage() {
 
       {status === 'success' && (
         <>
-          <FilterBar
-            minDate={toUtcDateString(generated - 7 * DAY_MS)}
-            maxDate={toUtcDateString(generated)}
-          />
+          <FilterBar generated={generated} />
 
           <Typography color="text.secondary" aria-live="polite" sx={{ mb: 2 }}>
             Showing {visibleEarthquakes.length} of {earthquakes.length} earthquakes (M1.0+, past 7 days) · Feed
