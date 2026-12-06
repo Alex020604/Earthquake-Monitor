@@ -15,3 +15,11 @@ export function formatCoordinate(value) {
 export function toUtcDateString(value) {
   return new Date(value).toISOString().slice(0, 10)
 }
+export function formatCoordinates(latitude, longitude) {
+  if (latitude == null || longitude == null) return '—'
+
+  const lat = `${Math.abs(latitude).toFixed(2)}° ${latitude >= 0 ? 'N' : 'S'}`
+  const lon = `${Math.abs(longitude).toFixed(2)}° ${longitude >= 0 ? 'E' : 'W'}`
+
+  return `${lat}, ${lon}`
+}

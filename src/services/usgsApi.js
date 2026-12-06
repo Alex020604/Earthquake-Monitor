@@ -9,3 +9,19 @@ export async function fetchRecentEarthquakes(signal) {
 
   return response.json()
 }
+const EVENT_URL = 'https://earthquake.usgs.gov/fdsnws/event/1/query'
+
+export async function fetchEarthquakeById(id, signal) {
+  const params = new URLSearchParams({ eventid: id, format: 'geojson' })
+  const response = await fetch(`${EVENT_URL}?${params}`, { signal })
+
+  if (response.status === 400 || response.status === 404) {
+    return null
+  }
+
+  if (!response.ok) {
+    throw new Error(`USGS request failed with status ${response.status}`)
+  }
+
+  return response.json()
+}
